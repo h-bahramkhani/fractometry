@@ -1,0 +1,16 @@
+# Still open before the first release: ORCID (optional).
+cff-version: 1.2.0
+title: "Fractometry: fracture surface roughness from two photographs"
+message: "If you use this software, please cite it as below."
+type: software
+version: "0.1.0"
+authors:
+  - family-names: "Bahramkhani"
+    given-names: "Habib Ollah"
+    email: "h.bahramkhani@gmail.com"
+    website: "https://www.linkedin.com/in/h-bahramkhani"
+    # orcid: "https://orcid.org/TODO"
+repository-code: "https://github.com/h-bahramkhani/fractometry"
+url: "https://github.com/h-bahramkhani/fractometry"
+license: Apache-2.0
+keywords: ["rock mechanics", "joint roughness coefficient", "photogrammetry"]

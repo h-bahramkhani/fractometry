@@ -1,0 +1,11 @@
+name: Feature request or question
+description: An idea, a question about the method, or about using the software
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to do, or what would you like to know?
+      description: If you suggest a method, please give the reference (paper, equation).
+    validations:
+      required: true

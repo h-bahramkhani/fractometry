@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fractometry"
+version = "0.1.0"
+description = "Two-photo photogrammetry and roughness analysis (JRC, Z2, profiles, statistics) of rock fracture surfaces."
+readme = "README.md"
+authors = [{ name = "Habib Ollah Bahramkhani", email = "h.bahramkhani@gmail.com" }]
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+keywords = ["rock mechanics", "joint roughness", "JRC", "photogrammetry", "geotechnics"]
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "opencv-python>=4.5",
+    "matplotlib>=3.5",
+    "Pillow>=9.1",
+]
+
+[project.optional-dependencies]
+gui = ["PySide6-Essentials>=6.6"]
+test = ["pytest>=7"]
+dev = ["pytest>=7", "black>=26,<27", "pyflakes"]  # black pinned: its style changes between major versions
+
+[project.urls]
+Homepage = "https://github.com/h-bahramkhani/fractometry"
+Issues = "https://github.com/h-bahramkhani/fractometry/issues"
+Author = "https://www.linkedin.com/in/h-bahramkhani"
+
+[project.scripts]
+fractometry = "fractometry.gui:main"
+fractometry-cli = "fractometry.cli:main"
+fractometry-calibrate = "fractometry.cli:calibrate_main"
+
+[tool.setuptools.package-data]
+fractometry = ["resources/*"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: end-to-end tests that render and reconstruct synthetic photos (about a minute)"]

@@ -1,0 +1,36 @@
+name: Bug report or wrong result
+description: Something fails, or a result looks wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Please do not upload confidential photographs or data; describe them instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a result that looks wrong, say how you know (reference measurement, standard profile, other software).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Fractometry version, operating system, Python version
+      placeholder: "0.1.0, Windows 10, Python 3.14"
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Camera (make/model) and the focal-length source shown in the window
+      placeholder: "Samsung SM-C5000, EXIF 28 mm"
+  - type: textarea
+    id: report
+    attributes:
+      label: Report text (Report .TXT) or the relevant part, including warnings
+      render: text
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (and attach the session file or a synthetic example if you can)
