@@ -32,8 +32,9 @@ def test_every_python_file_carries_the_spdx_header():
     assert not missing, missing
 
 
-def test_every_image_in_the_readme_exists():
+def test_every_local_image_in_the_readme_exists():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    paths = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", readme)
-    assert paths
-    assert [q for q in paths if not (ROOT / q).is_file()] == []
+    paths = re.findall(r"!\[[^\]]*\]\(([^)\s]+)", readme)
+    local = [q for q in paths if not q.startswith(("http://", "https://"))]  # badges are remote images
+    assert local
+    assert [q for q in local if not (ROOT / q).is_file()] == []
