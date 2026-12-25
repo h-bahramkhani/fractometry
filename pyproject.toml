@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fractometry"
-version = "0.1.2"
+version = "0.1.3"
 description = "Two-photo photogrammetry and roughness analysis (JRC, Z2, profiles, statistics) of rock fracture surfaces."
 readme = "README.md"
 authors = [{ name = "Habib Ollah Bahramkhani", email = "h.bahramkhani@gmail.com" }]
