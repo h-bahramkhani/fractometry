@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/github/1508615606.svg)](https://doi.org/10.5281/zenodo.2562171)
+[![DOI](https://zenodo.org/badge/github/1508615606.svg)](https://doi.org/10.5281/zenodo.25621710)
 
 # Fractometry
 
