@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/github/1508615606.svg)](https://doi.org/10.5281/zenodo.2562171)
+
 # Fractometry
 
 *Photogrammetric 3D reconstruction and directional roughness analysis of rock fracture surfaces from two photographs.*
