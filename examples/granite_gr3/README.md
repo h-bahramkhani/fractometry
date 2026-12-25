@@ -18,17 +18,18 @@ frame.
 | Quantity | Result of the bundled session |
 |---|---|
 | Focal length | 28 mm (35 mm equivalent) from EXIF, about 1 % rounding uncertainty |
-| Triangulation angle, baseline/depth, depth noise at 1 px | 3.6 deg, 2.3 cm / 36.8 cm, 0.75 mm |
-| Dip relative to the table, dip direction from the ruler axis | 14.9 deg, about 308 deg |
-| Shear direction (long axis of the outline), Ra / Rq / Z2 | 1.27 mm / 1.64 mm / 0.66 |
-| Perpendicular direction, Ra / Rq / Z2 | 1.15 mm / 1.43 mm / 0.86 |
-| JRC (all three correlations) | beyond the scale (`>20`); only one of ten profiles is below 20 |
-| Areal Sa / Sq / Rs | 1.50 mm / 1.87 mm / 1.36 |
-| Noise check: share of Z2^2 | at most 24 % (along) and 15 % (perpendicular): small |
+| Triangulation angle, baseline/depth, depth noise at 1 px | 3.6 deg, 2.3 cm / 36.2 cm, 0.75 mm |
+| Dip relative to the table, dip direction from the ruler axis | 13 deg (+-3 deg, see below), about 317 deg |
+| Shear direction (long axis of the outline), Ra / Rq / Z2 | 1.12 mm / 1.37 mm / 0.51 |
+| Perpendicular direction, Ra / Rq / Z2 | 1.09 mm / 1.36 mm / 0.67 |
+| JRC (all three correlations) | beyond the scale (`>20`) for eight of the ten profiles |
+| Areal Sa / Sq / Rs | 1.32 mm / 1.64 mm / 1.26 |
+| Noise check: share of Z2^2 | at most 18 % (along) and 10 % (perpendicular): small |
 
 **How to read this example.** The surface is very rough (Rq 1.4 to 1.6 mm, Rt about 6 mm over 100 mm), so JRC is outside
 the range of the correlations and the report says so instead of printing 20. The photographs have a small baseline (3.6
-degrees), so the depth is noisy: the report warns that Rq of the perpendicular direction is below twice the depth noise.
+degrees), so the depth is noisy: the report warns that Rq is below twice the depth noise. The dip is also only known to about
++-2 degrees (it moved between 11 and 14 degrees when the pose estimation was perturbed).
 The noise check measures only fine-scale scatter; it cannot see errors that are smooth over several millimetres, which is
 what a small baseline and dense matching tend to produce. For a measurement, photograph again with the camera moved
 by 10 to 20 % of the distance (see the photo protocol in the main README). This example demonstrates the workflow and the

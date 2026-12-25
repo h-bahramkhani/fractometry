@@ -1,6 +1,10 @@
 # Changelog
 
 ## 0.1.0 (unreleased)
+* Relative pose of the two photographs refined on all matches (robust Sampson error, inliers re-selected from the model) so that it
+  no longer depends on the RANSAC sample or the platform: on the granite example the dip had differed by 9 degrees between
+  Linux and Windows. On the synthetic scene Rq is now within 3 % of the truth; Z2 carries the depth noise (see the noise check).
+  Test tolerances for the examples follow this.
 * `.gitattributes` (LF line endings, CRLF for the Windows launcher); `black` pinned to the major version used.
 * `examples/granite_gr3`: a real example (granite core after a UCS test, phone photographs, session, expected results); README
   figures regenerated from it. The two-image format check compares the displayed aspect ratio, not the raw stored size.

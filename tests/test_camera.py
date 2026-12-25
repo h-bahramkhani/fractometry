@@ -158,7 +158,7 @@ def test_saved_calibration_is_found_automatically(calibration, tmp_path):
 
 @pytest.mark.slow
 def test_calibrated_camera_removes_lens_error_from_the_reconstruction():
-    """Distorted synthetic photographs: the calibrated model brings dip and roughness back to the ideal values."""
+    """Distorted synthetic photographs: the calibrated model restores the dip and the epipolar fit."""
     import sys
 
     sys.path.insert(0, "tests")
@@ -204,9 +204,12 @@ def test_calibrated_camera_removes_lens_error_from_the_reconstruction():
     _bad, dip_bad, rq_bad = run(*args)
     good, dip_good, rq_good = run(*args, camera=cam)
     assert good.camera_source == "calibration" and good.lens_corrected
-    assert good.median_epi_err_px < _bad.median_epi_err_px
-    assert abs(dip_good - dip0) < 0.5 * abs(dip_bad - dip0)
-    assert abs(rq_good / rq0 - 1) < 0.5 * abs(rq_bad / rq0 - 1)
+    assert good.median_epi_err_px < 0.5 * _bad.median_epi_err_px  # the epipolar geometry fits again
+    assert abs(dip_bad - dip0) > 1.0  # uncorrected distortion tilts the reconstructed surface ...
+    assert abs(dip_good - dip0) < 0.4  # ... and the calibrated camera removes that tilt
+    assert (
+        abs(rq_good / rq0 - 1) < 0.06
+    )  # the roughness itself is hardly affected once the pose is refined
     assert abs(good.f35_mm - ts.F35) < 1e-6 and ref_res.camera_source == ""
 
 

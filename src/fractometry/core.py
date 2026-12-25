@@ -245,6 +245,14 @@ class ReconResult:
     f_unc_pct: Optional[float] = None  # focal-length uncertainty (percent) when known
     lens_corrected: bool = False  # lens distortion removed with a calibration
 
+    def quality_line(self) -> str:
+        """One line with the reconstruction quality numbers (for logs and test failures)."""
+        return (
+            f"matching={self.matching_used} matches/inliers={self.n_matches}/{self.n_inliers} "
+            f"epipolar={self.median_epi_err_px:.3f}px triangulation={self.triang_angle_deg:.2f}deg "
+            f"depth_noise={self.sigma_z_mm:.3f}mm f35={self.f35_mm:.2f}"
+        )
+
 
 @dataclass
 class Orientation:
@@ -421,6 +429,84 @@ def fit_plane_ransac(
     return c, n, float(inl.mean()), float(scatter)
 
 
+POSE_RANSAC_THRESHOLD_PX = 1.0  # inlier threshold of the essential-matrix RANSAC
+POSE_REFINE = True  # refine the relative pose on all inliers (see _refine_pose)
+
+
+def _skew(v) -> np.ndarray:
+    return np.array([[0.0, -v[2], v[1]], [v[2], 0.0, -v[0]], [-v[1], v[0], 0.0]])
+
+
+def _sampson_px(x1, x2, E, f):
+    """Signed Sampson residuals in pixels for normalised homogeneous points."""
+    Ex1 = x1 @ E.T
+    Etx2 = x2 @ E
+    num = np.sum(x2 * Ex1, axis=1)
+    den = np.sqrt(Ex1[:, 0] ** 2 + Ex1[:, 1] ** 2 + Etx2[:, 0] ** 2 + Etx2[:, 1] ** 2)
+    return f * num / np.maximum(den, 1e-12)
+
+
+def _refine_pose(p1, p2, K, R, t, inlier, scale_px: float = 0.4):
+    """Maximum-likelihood refinement of the relative pose, independent of RANSAC's choice of sample.
+
+    RANSAC returns the essential matrix of the best minimal sample, so two runs (or two platforms) can return poses
+    that fit equally many matches but differ slightly; with a small baseline the orientation of the reconstructed
+    surface is very sensitive to that. Starting from the RANSAC pose, the rotation (3 parameters) and the translation
+    direction (2 parameters) are fitted to ALL matches with a robust (soft-L1) Sampson error, and the inlier set is
+    re-selected from the fitted model (3 MAD) a few times, so the result no longer depends on the RANSAC threshold or
+    sample. Returns (R, t, E, inlier mask over all matches, improved).
+    """
+    from scipy.optimize import least_squares
+
+    Kinv = np.linalg.inv(K)
+    x1 = (Kinv @ np.c_[p1, np.ones(len(p1))].T).T
+    x2 = (Kinv @ np.c_[p2, np.ones(len(p2))].T).T
+    f = float(K[0, 0])
+    R0 = np.asarray(R, float)
+    t0 = np.asarray(t, float).ravel()
+    t0 = t0 / np.linalg.norm(t0)
+    keep = (R0, t0.reshape(3, 1), _skew(t0) @ R0, np.asarray(inlier, bool), False)
+
+    def fit(Rc, tc, mask):
+        u = np.cross(tc, [1.0, 0.0, 0.0])
+        if np.linalg.norm(u) < 1e-3:
+            u = np.cross(tc, [0.0, 1.0, 0.0])
+        u /= np.linalg.norm(u)
+        v = np.cross(tc, u)
+
+        def pose(par):
+            Rm = cv2.Rodrigues(par[:3].reshape(3, 1))[0] @ Rc
+            tm = tc + par[3] * u + par[4] * v
+            return Rm, tm / np.linalg.norm(tm)
+
+        def res(par):
+            Rm, tm = pose(par)
+            return _sampson_px(x1[mask], x2[mask], _skew(tm) @ Rm, f)
+
+        sol = least_squares(
+            res, np.zeros(5), loss="soft_l1", f_scale=scale_px, x_scale=1e-2, max_nfev=200
+        )
+        if not np.all(np.isfinite(sol.x)):
+            return None
+        return pose(sol.x)
+
+    Rc, tc, mask = R0, t0, np.asarray(inlier, bool)
+    try:
+        for _ in range(3):
+            out = fit(Rc, tc, mask)
+            if out is None:
+                return keep
+            Rc, tc = out
+            r = _sampson_px(x1, x2, _skew(tc) @ Rc, f)
+            sigma = 1.4826 * float(np.median(np.abs(r[mask])))
+            mask = np.abs(r) < float(np.clip(3.0 * sigma, 0.4, 1.5))
+            if mask.sum() < 30:
+                return keep
+    except Exception:
+        return keep
+    return Rc, tc.reshape(3, 1), _skew(tc) @ Rc, mask, True
+
+
 def triangulate(K, R, t, p1, p2) -> np.ndarray:
     P1 = K @ np.hstack([np.eye(3), np.zeros((3, 1))])
     P2 = K @ np.hstack([R, np.asarray(t, float).reshape(3, 1)])
@@ -535,7 +621,9 @@ def reconstruct(
     # ---- relative pose from the WHOLE image (table + sample => non-planar scene)
     log("Matching features (SIFT)...")
     p1, p2 = _match_features(g1, g2)
-    E, inl = cv2.findEssentialMat(p1, p2, K, method=cv2.RANSAC, prob=0.9999, threshold=1.0)
+    E, inl = cv2.findEssentialMat(
+        p1, p2, K, method=cv2.RANSAC, prob=0.9999, threshold=POSE_RANSAC_THRESHOLD_PX
+    )
     if E is None:
         raise ReconstructionError("Essential-matrix estimation failed.")
     if E.shape != (3, 3):
@@ -544,8 +632,17 @@ def reconstruct(
     ok = mask_pose.ravel() > 0
     if n_pose < 30:
         raise ReconstructionError(f"Relative pose is poorly constrained ({n_pose} inliers).")
-    q1, q2 = p1[ok], p2[ok]
     Kinv = np.linalg.inv(K)
+    if POSE_REFINE:
+        R, t, E, mask_ref, refined = _refine_pose(p1, p2, K, R, t, ok)
+        if refined:
+            log("Relative pose refined on all matches.")
+            tt = t.reshape(3, 1)
+            X = triangulate(K, R, tt, p1[mask_ref], p2[mask_ref])
+            front = (X[:, 2] > 0) & ((R @ X.T + tt)[2] > 0)  # in front of both cameras
+            ok = np.zeros(len(p1), bool)
+            ok[np.flatnonzero(mask_ref)[front]] = True
+    q1, q2 = p1[ok], p2[ok]
     F = Kinv.T @ E @ Kinv
     epi = float(np.median(_sampson(F, q1, q2)))
     t = t.reshape(3, 1)

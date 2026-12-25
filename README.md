@@ -64,8 +64,9 @@ fractometry-cli cloud.xyz --unit mm --dx 0.5 --sections 5 --csv result.csv
 
 The reconstruction needs the focal length of the camera; a wrong value tilts the surface and biases the roughness
 (on one synthetic test scene, with a triangulation angle of 5.9 degrees, Rq of about 0.6 mm and 0.5 mm sampling, a 5 %
-error in the focal length shifted the dip by about 1.5 degrees and Z2 by +11 % (focal length too small) or -8 % (too
-large), roughly 2 JRC units; the dependence was not monotonic over 10 %, so read this as an order of magnitude). The application offers four sources (*Focal source*):
+error in the focal length shifted the dip by about 1.5 degrees and lowered Z2 by about 9 % for either sign of the
+error (a 10 % error: up to 18 %), roughly 2 JRC units; the dependence was not monotonic, so read this as an order of
+magnitude). The application offers four sources (*Focal source*):
 
 | Source | What it uses | Accuracy |
 |---|---|---|
@@ -164,7 +165,7 @@ see `CONTRIBUTING.md`.
 
 * **JRC above 20.** The Z2 correlations (Tse & Cruden; Yu & Vayssade; Tatone & Grasselli) were fitted on JRC 0-20
   profiles. When Z2 is larger, JRC is reported as `>20 (unclipped N)` and carries no information; use Z2, Rq and the
-  angle statistics. In the granite example below nine of the ten profiles are beyond the scale (hatched bars).
+  angle statistics. In the granite example below eight of the ten profiles are beyond the scale (hatched bars).
 
   ![JRC per profile of the granite example: most profiles exceed the JRC scale](docs/images/gr3_report_jrc.png)
 
@@ -184,6 +185,12 @@ see `CONTRIBUTING.md`.
 * **Areal parameters.** From the leveled height grid at the sampling interval: Sa (mean absolute height), Sq (RMS height),
   Rs (true surface area / nominal projected area, from two triangles per grid cell; Sdr = (Rs - 1) in percent). Like Z2,
   Sq and Rs grow with measurement noise and with finer sampling, so compare them only at the same sampling interval.
+* **Camera pose and a short baseline.** The relative pose of the two photographs is estimated with RANSAC and then
+  refined on all matches (robust Sampson error, inliers re-selected from the fitted model), so it no longer depends on the
+  RANSAC sample or the platform. With a small baseline (a few degrees) the orientation of the surface stays uncertain:
+  in the granite example the dip moved by about 1.5 degrees (11 to 14 degrees) when the RANSAC threshold was varied from
+  0.6 to 3 px, whereas without the refinement it moved by tens of degrees (14 to 45 degrees) and differed between
+  Linux and Windows. Moving the camera by 10 to 20 % of the distance removes most of this uncertainty.
 * **Reducing the noise.** The depth noise falls roughly in proportion to the baseline: move the camera about 10-20 % of
   the shooting distance between the two photographs (the report shows triangulation angle and baseline/depth), keep the
   specimen fixed and the photographs sharp, or use a coarser sampling interval (the JRC correlations exist for 0.25, 0.5
