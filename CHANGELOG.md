@@ -2,7 +2,7 @@
 
 All notable changes to Fractometry will be documented in this file.
 
-## [0.1.0] - 2026-12-25
+## [0.1.2] - 2026-12-25
 
 ### Added
 - Two-photo reconstruction with ruler scale (plane intersection, triangulation fallback), horizontal reference plane (RANSAC), horizontal and vertical camera motion, and automatic selection of the dense-matching setting.
@@ -33,3 +33,4 @@ All notable changes to Fractometry will be documented in this file.
 - The two-image format check compares the displayed aspect ratio, not the raw stored size.
 - A session file is found again when its images were moved next to it.
 - Master tables from earlier versions are extended automatically.
+- Use absolute raw GitHub URLs for README images so they render on PyPI.

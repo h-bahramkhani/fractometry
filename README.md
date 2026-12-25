@@ -12,11 +12,11 @@ apparent-angle statistics, anisotropy, true-colour orthophoto and PDF / CSV repo
 > analytic surfaces (see *Validation*). Validation against laser / structured-light scans of real specimens is still
 > pending, so quote JRC values from real photographs with care.
 
-![Main window: the two photographs of a granite core with the fracture region, the horizontal reference and the ruler marked](docs/images/gr3_gui_images.png)
-![The 3D tab: the reconstructed fracture surface as a point cloud coloured by relief height](docs/images/gr3_gui_surface.png)
+![Main window: the two photographs of a granite core with the fracture region, the horizontal reference and the ruler marked](https://raw.githubusercontent.com/h-bahramkhani/fractometry/main/docs/images/gr3_gui_images.png)
+![The 3D tab: the reconstructed fracture surface as a point cloud coloured by relief height](https://raw.githubusercontent.com/h-bahramkhani/fractometry/main/docs/images/gr3_gui_surface.png)
 
-![True-colour orthophoto with the shear direction and the profile lines](docs/images/gr3_report_orthophoto.png)
-![Height map and the anisotropy of Z2 by direction](docs/images/gr3_report_heightmap.png)
+![True-colour orthophoto with the shear direction and the profile lines](https://raw.githubusercontent.com/h-bahramkhani/fractometry/main/docs/images/gr3_report_orthophoto.png)
+![Height map and the anisotropy of Z2 by direction](https://raw.githubusercontent.com/h-bahramkhani/fractometry/main/docs/images/gr3_report_heightmap.png)
 
 *Example: the fracture surface of a granite core after a uniaxial compression test (specimen Gr-3, laboratory specimen
 from the author's thesis tests), photographed with a phone camera; the data are in `examples/granite_gr3/`. The figures
